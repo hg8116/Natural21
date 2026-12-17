@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blackjack Table</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='2' width='22' height='28' rx='3' fill='%23fff' stroke='%2314506e' stroke-width='2'/%3E%3Cpath d='M16 8c4 5 7 6 7 10a4 4 0 0 1-6 3l1 4h-4l1-4a4 4 0 0 1-6-3c0-4 3-5 7-10z' fill='%2314506e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="felt" id="felt">
+  <header class="rail">
+    <h1>Blackjack</h1>
+    <p id="ruleline"></p>
+    <button type="button" class="quiet" id="toggle-panel" aria-expanded="true" aria-controls="panel">Hide coach</button>
+    <button type="button" class="quiet" id="open-settings">Table settings</button>
+  </header>
+
+  <section class="top" aria-label="Dealer">
+    <div class="tray" id="tray"></div>
+    <div class="dealer" id="dealer"></div>
+    <div class="shoe" id="shoe"></div>
+  </section>
+
+  <svg class="print" viewBox="0 0 1000 150" role="img" aria-labelledby="print-title">
+    <title id="print-title">Table rules</title>
+    <path id="arc1" d="M60 20 Q500 130 940 20" fill="none"/>
+    <path id="arc2" d="M90 66 Q500 174 910 66" fill="none"/>
+    <text class="big"><textPath href="#arc1" startOffset="50%" text-anchor="middle" id="print1"></textPath></text>
+    <text class="small"><textPath href="#arc2" startOffset="50%" text-anchor="middle" id="print2"></textPath></text>
+  </svg>
+
+  <section class="seats" id="seats" aria-label="Players"></section>
+  <section class="controls" id="controls" aria-label="Your move"></section>
+  <p class="sr" id="live" aria-live="polite"></p>
+</main>
+
+<aside class="panel" id="panel" aria-label="Coach">
+  <section id="coach"></section>
+  <section id="count"></section>
+  <section id="chart"></section>
+  <section id="session"></section>
+</aside>
+
+<dialog id="settings" aria-labelledby="settings-title"><form method="dialog" id="settings-form"></form></dialog>
+
+<script src="js/shoe.js"></script>
+<script src="js/strategy.js"></script>
+<script src="js/counting.js"></script>
+<script src="js/game.js"></script>
+<script src="js/presets.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

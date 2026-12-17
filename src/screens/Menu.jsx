@@ -1,0 +1,50 @@
+import { useState } from 'react';
+import { Card } from '../components/Cards.jsx';
+import Settings from '../components/Settings.jsx';
+import { money, payText } from '../engine/words.js';
+import { useStore } from '../state/store.js';
+import { LESSONS } from './lessons.js';
+
+export default function Menu() {
+  const store = useStore();
+  const { rules } = store.game;
+  const [settings, setSettings] = useState(false);
+  const done = store.lessons.length;
+  const me = store.people[0];
+  const fresh = done === 0 && store.stats.hands === 0;
+  const drilled = Object.keys(store.drill).length;
+  const next = LESSONS.findIndex((_, i) => !store.lessons.includes(i));
+
+  const play = (
+    <a key="play" href="#/play" className={fresh ? undefined : 'main'}>
+      <b>{store.stats.hands ? 'Back to the table' : 'Play'}</b>
+      <span>{rules.decks} {rules.decks === 1 ? 'deck' : 'decks'}, blackjack pays {payText(rules.blackjackPays)}{me && `, you have ${money(me.bankroll)}`}</span>
+    </a>
+  );
+  const learn = (
+    <a key="learn" href="#/learn" className={fresh ? 'main' : undefined}>
+      <b>Learn to play</b>
+      <span>{done === 0 ? 'New to blackjack? Start here. About ten minutes.' : next < 0 ? 'All lessons finished. Go over any of them again.' : `${done} of ${LESSONS.length} lessons finished`}</span>
+    </a>
+  );
+  return (
+    <main className="menu">
+      <div className="hero">
+        <div className="natural" aria-hidden="true">
+          <Card card={{ rank: 1, suit: 'S', value: 1 }} />
+          <Card card={{ rank: 11, suit: 'H', value: 10 }} index={1} />
+        </div>
+        <h1>Natural 21</h1>
+        <p>An ace and a ten on the first two cards. The best hand in blackjack.</p>
+      </div>
+      <nav aria-label="Main menu">
+        {fresh ? [learn, play] : [play, learn]}
+        <a href="#/strategy"><b>Memorize basic strategy</b><span>{drilled ? `${drilled} hands practiced so far` : 'The best play for every hand, a few at a time'}</span></a>
+        <a href="#/terms"><b>Terms</b><span>What every blackjack word means</span></a>
+        <button type="button" onClick={() => setSettings(true)}><b>Table settings</b><span>Casino presets, players, coaching</span></button>
+        <p>Play money only. Works offline.</p>
+      </nav>
+      {settings && <Settings onClose={() => setSettings(false)} />}
+    </main>
+  );
+}

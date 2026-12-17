@@ -1,0 +1,223 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+for (const f of ['shoe', 'strategy', 'counting', 'game']) require(`../js/${f}.js`);
+const BJ = globalThis.BJ;
+
+const rules = (r) => ({ ...BJ.DEFAULT_RULES, ...r });
+const UPS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 1];
+const row = (s, chart, total) => UPS.map((u) => s[chart][total][u].code).join(' ');
+
+/** Small repeatable generator. */
+function seeded(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A one-person game that deals the given ranks in order: player, dealer up, player, dealer hole, then draws. */
+function rigged(ranks, r = {}, bankroll = 1000) {
+  const seat = { type: 'human', name: 'You', bankroll, bet: 10 };
+  const g = new BJ.Game(rules(r), [seat]);
+  let id = 1000;
+  g.shoe.cards = [0, ...ranks, ...Array(400).fill(10)].map((rank) => ({ id: id++, rank, suit: 'S', value: Math.min(rank, 10) }));
+  g.shoe.pos = 1;
+  assert.ok(g.startRound());
+  const run = () => { while (g.phase !== 'betting' && !g.waiting) g.step(); };
+  run();
+  return { g, seat, run, act: (a) => { g.act(a); run(); } };
+}
+
+test('shoe holds the right cards and the cut card sits where it should', () => {
+  const s = new BJ.Shoe(6, 0.75);
+  assert.equal(s.cards.length, 312);
+  assert.equal(new Set(s.cards.map((c) => c.id)).size, 312);
+  assert.equal(s.cards.filter((c) => c.value === 10).length, 96);
+  assert.equal(s.remaining, 311); // one burned
+  while (!s.cutCardOut) s.draw();
+  assert.equal(s.pos, 234);
+});
+
+test('basic strategy matches the published 6-deck charts', () => {
+  const s17 = BJ.strategyFor(rules());
+  assert.equal(row(s17, 'hard', 9), 'H D D D D H H H H H');
+  assert.equal(row(s17, 'hard', 11), 'D D D D D D D D D H');
+  assert.equal(row(s17, 'hard', 12), 'H H S S S H H H H H');
+  assert.equal(row(s17, 'hard', 15), 'S S S S S H H H R H');
+  assert.equal(row(s17, 'hard', 16), 'S S S S S H H R R R');
+  assert.equal(row(s17, 'soft', 18), 'S Ds Ds Ds Ds S S H H H');
+  assert.equal(row(s17, 'pair', 4), 'H H H P P H H H H H');
+  assert.equal(row(s17, 'pair', 9), 'P P P P P S P P S S');
+  const h17 = BJ.strategyFor(rules({ hitSoft17: true }));
+  assert.equal(row(h17, 'hard', 11), 'D D D D D D D D D D');
+  assert.equal(row(h17, 'hard', 15), 'S S S S S H H H R R');
+  assert.equal(row(h17, 'hard', 17), 'S S S S S S S S S Rs');
+  assert.equal(row(h17, 'soft', 19), 'S S S S Ds S S S S S');
+  assert.equal(row(h17, 'pair', 8), 'P P P P P P P P P Rp');
+});
+
+test('strategy adapts to the rules', () => {
+  const enhc = BJ.strategyFor(rules({ holeCard: 'none', surrender: false }));
+  assert.equal(enhc.hard[11][10].code, 'H');
+  assert.equal(enhc.pair[8][10].code, 'H');
+  assert.equal(enhc.pair[1][1].code, 'H');
+  const obo = BJ.strategyFor(rules({ holeCard: 'original', surrender: false }));
+  assert.equal(obo.hard[11][10].code, 'D');
+  const reno = BJ.strategyFor(rules({ doubleOn: '10-11', doubleAfterSplit: false }));
+  assert.equal(reno.hard[9][5].code, 'H');
+  assert.equal(reno.soft[18][5].code, 'S');
+  assert.equal(reno.pair[4][5].code, 'H');
+});
+
+test('house edge is in line with published figures', () => {
+  const edge = (r) => BJ.strategyFor(rules(r)).edge * 100;
+  const base = edge({});
+  assert.ok(Math.abs(base - 0.34) < 0.06, `6 deck S17 ${base}`);
+  assert.ok(Math.abs(edge({ hitSoft17: true }) - base - 0.2) < 0.04);
+  assert.ok(Math.abs(edge({ blackjackPays: 1.2 }) - base - 1.36) < 0.05);
+  assert.ok(Math.abs(edge({ holeCard: 'none', surrender: false }) - edge({ surrender: false }) - 0.11) < 0.03);
+});
+
+test('payouts', () => {
+  let t = rigged([1, 9, 13, 8]);
+  assert.equal(t.seat.bankroll, 1015);
+  t = rigged([1, 9, 13, 8], { blackjackPays: 1.2 });
+  assert.equal(t.seat.bankroll, 1012);
+  t = rigged([10, 10, 10, 1]); // dealer blackjack ends the hand at once
+  assert.equal(t.seat.bankroll, 990);
+  t = rigged([1, 10, 10, 1]);
+  assert.equal(t.seat.bankroll, 1000);
+  t = rigged([5, 6, 6, 10, 10]);
+  t.act('double');
+  assert.equal(t.seat.bankroll, 1020);
+  t = rigged([10, 10, 6, 9]);
+  t.act('surrender');
+  assert.equal(t.seat.bankroll, 995);
+});
+
+test('insurance pays 2 to 1 and is lost otherwise', () => {
+  let t = rigged([10, 1, 9, 13]);
+  assert.equal(t.g.waiting.kind, 'insurance');
+  t.g.insure(true);
+  t.run();
+  assert.equal(t.seat.bankroll, 1000);
+  t = rigged([10, 1, 9, 7]);
+  t.g.insure(true);
+  t.run();
+  t.act('stand');
+  assert.equal(t.seat.bankroll, 1005);
+});
+
+test('splitting: resplits, limits and one card on aces', () => {
+  let t = rigged([8, 6, 8, 10, 8, 3, 10, 2, 10]);
+  t.act('split');
+  assert.equal(t.seat.hands.length, 2);
+  t.act('split');
+  assert.equal(t.seat.hands.length, 3);
+  assert.ok(t.g.legal(t.seat, t.g.waiting.hand).includes('double')); // 8 + 3
+  t = rigged([1, 6, 1, 10, 5, 13, 10]);
+  t.act('split');
+  assert.equal(t.g.phase, 'betting');
+  assert.equal(t.seat.hands[1].result, 'win'); // ace and king after a split is 21, not blackjack
+  assert.equal(t.seat.bankroll, 1020);
+});
+
+test('no hole card: a late dealer blackjack takes all bets, or only the original', () => {
+  for (const [holeCard, left] of [['none', 980], ['original', 990]]) {
+    const t = rigged([5, 10, 6, 10, 1], { holeCard });
+    t.act('double');
+    assert.equal(t.seat.bankroll, left);
+  }
+  const t = rigged([8, 10, 8, 3, 10, 1], { holeCard: 'original' }, 1000);
+  t.act('split');
+  while (t.g.waiting) t.act('stand');
+  assert.equal(t.seat.bankroll, 1000 - 10);
+});
+
+test('the dealer hits or stands on soft 17, and stops when every hand is out', () => {
+  let t = rigged([10, 6, 8, 1, 10, 10]);
+  t.act('stand');
+  assert.equal(t.g.dealer.cards.length, 2);
+  t = rigged([10, 6, 8, 1, 4], { hitSoft17: true });
+  t.act('stand');
+  assert.equal(t.g.dealer.cards.length, 3);
+  assert.equal(t.seat.bankroll, 990);
+  t = rigged([10, 6, 6, 5, 10]);
+  t.act('hit');
+  assert.equal(t.g.dealer.cards.length, 2);
+});
+
+test('counting: totals, hidden hole card, and true count', () => {
+  const t = rigged([10, 5, 6, 10]);
+  assert.equal(BJ.count('hilo', t.g.seen, 6, 260).running, 1); // ten -1, 5 +1, 6 +1; hole card not counted
+  assert.equal(BJ.count('hilo', t.g.seen, 6, 260).trueCount, 0.2);
+  const full = new BJ.Shoe(6, 1).cards;
+  assert.equal(BJ.count('hilo', full, 6, 1).running, 0);
+  assert.equal(BJ.count('omega2', full, 6, 1).running, 0);
+  assert.equal(BJ.count('ko', full, 6, 1).running, 4);
+  assert.equal(BJ.count('ko', [], 6, 312).running, -20);
+});
+
+test('count-based plays', () => {
+  const r = rules({ surrender: false });
+  const s = BJ.strategyFor(r);
+  const play = (cards, up, tc, legal = ['stand', 'hit', 'double'], rr = r) => {
+    const basic = BJ.basicPlay(BJ.strategyFor(rr), cards.map((value) => ({ value })), up, legal);
+    const c = BJ.countPlay(basic, up, legal, tc, rr);
+    return c ? c.action : basic.action;
+  };
+  assert.ok(s);
+  assert.equal(play([10, 6], 10, -1), 'hit');
+  assert.equal(play([10, 6], 10, 0.5), 'stand');
+  assert.equal(play([10, 5], 10, 4), 'stand');
+  assert.equal(play([10, 2], 4, -0.5), 'hit');
+  assert.equal(play([10, 2], 3, 2), 'stand');
+  assert.equal(play([10, 10], 6, 4, ['stand', 'hit', 'double', 'split']), 'split');
+  const all = ['stand', 'hit', 'double', 'surrender'];
+  assert.equal(play([10, 4], 10, 3, all, rules()), 'surrender');
+  assert.equal(play([10, 5], 10, -1, all, rules()), 'hit');
+  assert.equal(play([10, 6], 10, 2, all, rules()), 'surrender');
+});
+
+test('long run: the dealt game loses what the calculator says it should', () => {
+  const rng = seeded(20261217);
+  for (const r of [{}, { decks: 2, hitSoft17: true, surrender: false, blackjackPays: 1.2 }, { holeCard: 'none', doubleOn: '9-11', surrender: false, maxHands: 2 }]) {
+    const seats = Array.from({ length: 5 }, () => ({ type: 'bot', style: 'basic', bankroll: 1e12, bet: 0 }));
+    const g = new BJ.Game(rules(r), seats, { random: rng, randomInt: (n) => Math.floor(rng() * n) });
+    let net = 0;
+    let sq = 0;
+    let hands = 0;
+    for (let i = 0; i < 250000; i++) {
+      g.startRound();
+      while (g.phase !== 'betting') g.step();
+      for (const s of seats) { const x = s.net / s.bet; net += x; sq += x * x; hands++; }
+    }
+    const error = Math.sqrt(sq / hands / hands) * 1.6; // hands sharing a dealer are correlated
+    const gap = Math.abs(net / hands + g.strategy.edge);
+    console.log(`simulated ${((-net / hands) * 100).toFixed(2)}%  calculated ${(g.strategy.edge * 100).toFixed(2)}%  (±${(error * 100).toFixed(2)})`);
+    assert.ok(gap < 3.5 * error, `gap ${gap} vs error ${error}`);
+  }
+});
+
+test('odd tables never get stuck: seven mixed players, every deck count', () => {
+  const rng = seeded(7);
+  const styles = ['basic', 'counter', 'cautious', 'hunch'];
+  for (const decks of [1, 2, 3, 8]) for (const holeCard of ['peek', 'none', 'original']) {
+    const seats = Array.from({ length: 7 }, (_, i) => ({ type: 'bot', style: styles[i % 4], bankroll: 500, bet: 0 }));
+    const g = new BJ.Game(rules({ decks, holeCard, penetration: 0.9, resplitAces: true, hitSplitAces: true }), seats, { random: rng, randomInt: (n) => Math.floor(rng() * n) });
+    for (let i = 0; i < 3000; i++) {
+      const before = seats.map((s) => s.bankroll);
+      g.startRound();
+      let steps = 0;
+      while (g.phase !== 'betting') { g.step(); assert.ok(++steps < 500); }
+      const table = [...g.dealer.cards, ...seats.flatMap((s) => s.hands.flatMap((h) => h.cards))].map((c) => c.id);
+      assert.equal(new Set(table).size, table.length, 'same card dealt twice');
+      seats.forEach((s, k) => assert.ok([0, 1000].some((top) => Math.abs(s.bankroll - before[k] - s.net - top) < 1e-6)));
+    }
+  }
+});
