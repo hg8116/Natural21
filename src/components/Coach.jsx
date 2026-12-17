@@ -5,6 +5,7 @@ import { UPS, valueLabel } from '../engine/shoe.js';
 import { ACTIONS, capital, handName, money, reason, signed, upText } from '../engine/words.js';
 import { useStore } from '../state/store.js';
 import Chart from './Chart.jsx';
+import CountInput from './CountInput.jsx';
 import Seg from './Seg.jsx';
 
 const perHundred = (ev) => `${ev < 0 ? '−' : '+'}$${Math.abs(ev * 100).toFixed(1)}`;
@@ -123,7 +124,6 @@ function TagList({ tags }) {
 function CountCheck() {
   const store = useStore();
   const { check, count: c, settings, game } = store;
-  const [guess, setGuess] = useState('');
   if (check) {
     return (
       <>
@@ -136,18 +136,7 @@ function CountCheck() {
   return (
     <>
       {due && <p className="note"><b>Time to check your count.</b></p>}
-      <form className="check-count" onSubmit={(e) => {
-        e.preventDefault();
-        if (guess.trim() !== '' && Number.isFinite(+guess)) store.checkCount(Math.round(+guess));
-        setGuess('');
-      }}>
-        <label htmlFor="guess">What’s the running count?</label>
-        {/* Not inputmode numeric: phone number pads often have no minus key. */}
-        <button type="button" aria-label="One lower" onClick={() => setGuess(String((+guess || 0) - 1))}>−</button>
-        <input id="guess" type="text" pattern="[+\-]?[0-9]+" title="A whole number, such as -3 or 4" required autoComplete="off" value={guess} onChange={(e) => setGuess(e.target.value.replace('−', '-'))} />
-        <button type="button" aria-label="One higher" onClick={() => setGuess(String((+guess || 0) + 1))}>+</button>
-        <button type="submit">Check</button>
-      </form>
+      <CountInput onSubmit={(n) => store.checkCount(n)} />
       {c.start !== 0 && <p className="soft">This system starts at {signed(c.start)} with {game.rules.decks} decks.</p>}
     </>
   );
@@ -192,6 +181,7 @@ function Count() {
         </>
       )}
       <TagList tags={COUNTS[settings.system].tags} />
+      <p className="soft"><a href="#/counting">Learn card counting</a></p>
     </section>
   );
 }

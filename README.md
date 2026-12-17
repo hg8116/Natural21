@@ -26,6 +26,7 @@ Then open the address it prints, usually http://localhost:5173.
 
 - **Learn to play:** nine short lessons with quizzes and practice hands.
 - **Memorize basic strategy:** the chart as short rules, with answers you can cover, and a drill that brings back the hands you miss. It follows your table's rules.
+- **Learn card counting:** what to know first, then seven steps with drills, from card values to counting at the table.
 - **Play:** 1 to 7 seats for people or computer players, 1 to 8 decks, and ten casino presets plus your own.
 - **Coach:** advice before you act, only after mistakes, or not at all. Strategy and house edge are calculated for the rules you chose.
 - **Counting:** Hi-Lo, Knock-Out (KO) and Omega II. Show the count, or hide it and test yourself.

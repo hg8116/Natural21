@@ -35,9 +35,9 @@ const SUIT_ORDER = ['S', 'H', 'C', 'D'];
 export const sampleCards = (ranks, offset = 0) =>
   ranks.map((rank, i) => ({ id: `${rank}-${i}`, rank, suit: SUIT_ORDER[(i + offset) % 4], value: Math.min(rank, 10) }));
 
-export function Sample({ ranks, offset, spread }) {
+export function Sample({ ranks, offset, spread, big }) {
   return (
-    <span className={`hand sample${spread ? ' spread' : ''}`} style={{ '--len': ranks.length }}>
+    <span className={`hand sample${spread ? ' spread' : ''}${big ? ' big' : ''}`} style={{ '--len': ranks.length }}>
       <Cards cards={sampleCards(ranks, offset)} />
     </span>
   );

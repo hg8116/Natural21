@@ -173,7 +173,7 @@ details summary h2 { display: inline; }
 .bar i { position: absolute; inset: auto 0 0; background: var(--felt); }
 .check-count { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .check-count label { width: 100%; }
-.check-count input { width: 70px; text-align: center; }
+.check-count input[type] { width: 70px; text-align: center; }
 .check-count button, dialog form button, .sheet-head button { min-height: 40px; padding: 0 16px; border: 1px solid #8595a1; border-radius: 6px; background: #fff; font-weight: 600; }
 .chart-seg, details .seg { margin: 10px 0 8px; }
 .chart { width: 100%; border-collapse: separate; border-spacing: 2px; table-layout: fixed; text-align: center; font-size: 14px; }
@@ -243,6 +243,7 @@ fieldset p { margin-bottom: 10px; color: var(--ink-soft); }
   display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 40px; min-height: 100vh; min-height: 100dvh; padding: 40px max(6vw, 24px); color: #fff;
   background: radial-gradient(90% 90% at 28% 35%, #22719a, var(--felt) 50%, var(--felt-deep));
 }
+.menu { overflow-x: clip; }
 .hero { display: grid; justify-items: center; text-align: center; color: var(--print); }
 .natural { --cw: clamp(110px, 15vw, 210px); --ch: calc(var(--cw) * 1.4); position: relative; width: calc(var(--cw) * 1.65); height: calc(var(--ch) * 1.08); margin-bottom: 30px; }
 .natural .card { left: 0; top: calc(var(--ch) * .05); transform: rotate(-9deg); box-shadow: 0 6px 18px rgb(4 25 38 / .45); }
@@ -364,6 +365,37 @@ fieldset p { margin-bottom: 10px; color: var(--ink-soft); }
 .drill .reply p + p { margin-top: 6px; }
 .drill .reply .act { margin-top: 14px; }
 
+/* ---------- counting course ---------- */
+.trainer section { margin-top: 28px; }
+.trainer section > p, .trainer section li { margin-top: 8px; font-size: 17px; max-width: 64ch; }
+.trainer section > ul { padding-left: 20px; }
+.needs { display: grid; margin-top: 10px; }
+.needs > div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.needs dt { font-size: 17px; font-weight: 700; color: var(--ink); }
+.needs dd { font-size: 16px; font-weight: 500; max-width: 64ch; }
+.needs .ready { font-weight: 700; color: var(--green); }
+.sets .num { display: inline-block; min-width: 1.3em; }
+.sets .finished { font-weight: 700; color: var(--green) !important; }
+.course .say table { width: 100%; max-width: 460px; margin-top: 14px; border-collapse: collapse; font-size: 18px; }
+.course .say :is(th, td) { padding: 7px 8px 7px 0; border-bottom: 1px solid rgb(243 217 143 / .35); text-align: left; font-weight: 500; }
+.course .say thead th { color: var(--print); font-weight: 600; }
+.course .say tbody th { font-weight: 700; }
+.course .check-count { justify-content: center; color: #fff; }
+.course .check-count :is(input, button) { color: var(--ink); min-height: 46px; }
+.course .say .aside { margin: 12px 0 0; }
+.goal { display: grid; gap: 6px; text-align: left; }
+.goal p { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; }
+.course .meter { background: #0a3247; } .course .meter i { background: var(--yellow); }
+.options { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; }
+.options .seg { border-color: #fff; } .options .seg button { min-height: 38px; border-color: #fff; } .options .seg button[aria-pressed=true] { background: #fff; color: var(--ink); }
+.course .stage { min-height: 170px; }
+.course .stage .sample.big { --cw: 104px; }
+.facts { display: flex; justify-content: center; gap: 40px; }
+.facts b { display: block; font-size: 52px; font-weight: 700; line-height: 1.1; }
+.review { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.review li { min-width: 34px; padding: 3px 5px; border-radius: 5px; background: var(--felt-deep); }
+.review b { display: block; font-size: 16px; }
+
 /* ---------- shorter desktop windows ---------- */
 @media (max-height: 820px) and (min-width: 1000px) {
   .top { padding-top: 10px; }
@@ -437,7 +469,9 @@ fieldset p { margin-bottom: 10px; color: var(--ink-soft); }
   .menu { grid-template-columns: 1fr; align-content: center; justify-items: center; gap: 26px; padding: calc(24px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom)); }
   .natural { --cw: clamp(58px, 10dvh, 120px); margin-bottom: 18px; }
   .hero h1 { font-size: clamp(42px, 13vw, 60px); } .hero p { margin-top: 8px; font-size: 16px; }
-  .menu nav { gap: 8px; }
+  .menu nav { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .menu nav > * { grid-column: 1 / -1; }
+  .menu nav > .half { grid-column: auto; padding: 12px 14px !important; } .menu nav > .half b { font-size: 17px; white-space: nowrap; } .menu nav > .half span { display: none; }
   .menu nav > :is(a, button) { padding: 8px 18px 9px; }
   .menu nav b { font-size: 21px; } .menu nav span { font-size: 15px; } .menu nav p { text-align: center; }
 
@@ -453,6 +487,9 @@ fieldset p { margin-bottom: 10px; color: var(--ink-soft); }
   .drill .actions .act { grid-column: span 2; padding: 0 4px; }
   .drill .actions .act:nth-child(-n+2) { grid-column: span 3; }
   .drill .reply { min-height: 150px; }
+  .course .do { align-content: start; min-height: calc(100dvh - 100px); }
+  .course .stage { min-height: 140px; } .course .stage .sample.big { --cw: 84px; } .facts b { font-size: 44px; }
+  .course .steps ol { justify-content: center; gap: 10px; }
   .steps ol { justify-content: space-between; gap: 3px; padding: 12px 12px 0; }
   .steps a { width: 34px; height: 34px; font-size: 15px; }
   .lesson { display: flex; flex-direction: column; gap: 16px; padding: 20px 16px 0; }
@@ -510,6 +547,6 @@ fieldset p { margin-bottom: 10px; color: var(--ink-soft); }
   .drill .reply { min-height: 0; margin-top: 6px; font-size: 15px; } .drill .reply .act { margin-top: 6px; }
   .menu { grid-template-columns: 1fr 1.2fr; gap: 20px; padding: 14px max(18px, env(safe-area-inset-left)); }
   .natural { --cw: 66px; margin-bottom: 10px; } .hero h1 { font-size: 38px; } .hero p { font-size: 15px; }
-  .menu nav { gap: 5px; } .menu nav > :is(a, button) { padding: 5px 14px 7px; } .menu nav b { font-size: 18px; } .menu nav span, .menu nav p { font-size: 14px; }
+  .menu nav { grid-template-columns: 1fr 1fr; gap: 8px; } .menu nav > * { grid-column: auto; } .menu nav > p { grid-column: 1 / -1; } .menu nav > :is(a, button) { padding: 5px 14px 7px; } .menu nav b { font-size: 18px; } .menu nav span, .menu nav p { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

@@ -44,6 +44,7 @@ class Store {
     this.stats = { ...newStats(), ...saved.stats };
     this.lessons = saved.lessons || [];
     this.drill = saved.drill || {}; // strategy trainer progress, by hand
+    this.counting = saved.counting || []; // finished steps of the counting course
     this.listeners = new Set();
     this.version = 0;
     this.game = new Game(this.settings.rules, this.makeSeats(saved.money));
@@ -73,7 +74,7 @@ class Store {
       bet: s.bet,
     }));
     try {
-      localStorage.setItem(KEY, JSON.stringify({ settings: this.settings, stats: this.stats, lessons: this.lessons, drill: this.drill, money }));
+      localStorage.setItem(KEY, JSON.stringify({ settings: this.settings, stats: this.stats, lessons: this.lessons, drill: this.drill, counting: this.counting, money }));
     } catch { /* private browsing: play on without saving */ }
   }
   changed() {
@@ -295,6 +296,17 @@ class Store {
   drillAnswer(cell, play, right) {
     this.drill = record(this.drill, cell, play, right);
     this.changed();
+  }
+  finishCounting(id) {
+    if (this.counting.includes(id)) return;
+    this.counting = [...this.counting, id];
+    this.changed();
+  }
+  /** Set the table up for counting practice: Hi-Lo, hidden, checked every round. */
+  practiceCounting() {
+    const setup = { system: 'hilo', countMode: 'quiz', quizEvery: 1, tags: false };
+    if (this.pending) Object.assign(this.pending, setup);
+    this.set(setup);
   }
   resetDrill() {
     this.drill = {};

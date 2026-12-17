@@ -21,7 +21,7 @@ export function count(systemId, seen, decks, cardsLeft) {
  * Hi-Lo index plays (the "Illustrious 18" and "Fab 4"), for multi-deck shoes.
  * [chart, row, upcard, play at or above the index, index when dealer stands on soft 17, index when dealer hits, play below]
  */
-const INDEXES = [
+export const INDEXES = [
   ['hard', 16, 10, 'stand', 0.001, 0.001, 'hit'],
   ['hard', 15, 10, 'stand', 4, 4, 'hit'],
   ['pair', 10, 5, 'split', 5, 5, 'stand'],

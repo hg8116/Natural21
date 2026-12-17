@@ -3,6 +3,7 @@ import { Card } from '../components/Cards.jsx';
 import Settings from '../components/Settings.jsx';
 import { money, payText } from '../engine/words.js';
 import { useStore } from '../state/store.js';
+import { STEPS } from './countingSteps.js';
 import { LESSONS } from './lessons.js';
 
 export default function Menu() {
@@ -35,14 +36,15 @@ export default function Menu() {
           <Card card={{ rank: 11, suit: 'H', value: 10 }} index={1} />
         </div>
         <h1>Natural 21</h1>
-        <p>An ace and a ten on the first two cards. The best hand in blackjack.</p>
+        <p>Learn blackjack, from your first hand to counting cards.</p>
       </div>
       <nav aria-label="Main menu">
         {fresh ? [learn, play] : [play, learn]}
         <a href="#/strategy"><b>Memorize basic strategy</b><span>{drilled ? `${drilled} hands practiced so far` : 'The best play for every hand, a few at a time'}</span></a>
-        <a href="#/terms"><b>Terms</b><span>What every blackjack word means</span></a>
-        <button type="button" onClick={() => setSettings(true)}><b>Table settings</b><span>Casino presets, players, coaching</span></button>
-        <p>Play money only. Works offline.</p>
+        <a href="#/counting"><b>Learn card counting</b><span>{store.counting.length ? `${store.counting.length} of ${STEPS.length} steps finished` : 'For when basic strategy feels easy'}</span></a>
+        <a href="#/terms" className="half"><b>Terms</b><span>What every blackjack word means</span></a>
+        <button type="button" className="half" onClick={() => setSettings(true)}><b>Table settings</b><span>Casino presets, players, coaching</span></button>
+        <p>Play money only.</p>
       </nav>
       {settings && <Settings onClose={() => setSettings(false)} />}
     </main>

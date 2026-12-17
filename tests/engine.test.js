@@ -6,6 +6,7 @@ import * as counting from '../src/engine/counting.js';
 import * as game from '../src/engine/game.js';
 import { LESSONS } from '../src/screens/lessons.js';
 import * as drill from '../src/engine/drill.js';
+import * as cd from '../src/engine/countdrill.js';
 import { PRESETS } from '../src/engine/presets.js';
 import { practiceGame } from '../src/engine/practice.js';
 
@@ -301,4 +302,34 @@ test('trainer: missed hands come back, and a set can be finished', () => {
   const h17 = BJ.strategyFor(rules({ hitSoft17: true }));
   const ace = cells.find((c) => c.row === 11 && c.up === 1);
   assert.ok(drill.known(progress, ace, s) && !drill.known(progress, ace, h17));
+});
+
+test('counting course: every question has its right answer among the choices', () => {
+  const rng = seeded(21);
+  for (let i = 0; i < 4000; i++) {
+    for (const q of [cd.valueQuestion(rng), cd.trueQuestion(rng), cd.betQuestion(rng), cd.playQuestion(i % 2 === 0, rng)]) {
+      assert.ok(q.options.includes(q.answer), JSON.stringify(q));
+      assert.equal(new Set(q.options).size, q.options.length, JSON.stringify(q));
+    }
+  }
+  const run = cd.countRun(52);
+  assert.equal(run.at(-1).count, 0);
+  assert.equal(cd.countRun(20).length, 20);
+});
+
+test('counting course: plays agree with the table coach', () => {
+  const rng = seeded(22);
+  for (let i = 0; i < 4000; i++) {
+    const r = rules({ hitSoft17: i % 2 === 0, surrender: false });
+    const q = cd.playQuestion(r.hitSoft17, rng);
+    if (q.play.id === 'insurance') { assert.equal(q.answer === 'Take it', q.tc >= BJ.INSURANCE_INDEX); continue; }
+    const cards = q.ranks.map((value) => ({ value }));
+    assert.equal(BJ.handValue(cards).total, q.play.row);
+    assert.notEqual(q.ranks[0], q.ranks[1]);
+    assert.ok(q.ranks.every((x) => x >= 2 && x <= 10));
+    const legal = ['stand', 'hit', 'double'];
+    const basic = BJ.basicPlay(BJ.strategyFor(r), cards, q.dealer, legal);
+    const byCount = BJ.countPlay(basic, q.dealer, legal, q.tc, r);
+    assert.equal(q.answer.toLowerCase(), (byCount || basic).action, JSON.stringify(q));
+  }
 });
