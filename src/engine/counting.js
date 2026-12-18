@@ -7,10 +7,13 @@ export const COUNTS = {
   omega2: { name: 'Omega II', balanced: true, tags: [0, 0, 1, 1, 2, 2, 2, 1, 0, -1, -2] },
 };
 
-/** Count from the cards seen since the last shuffle. KO starts below zero so that +4 always means the same thing. */
+/**
+ * Count from the cards seen since the last shuffle. KO starts below zero so that +4 always means the same thing.
+ * `decks` is the shoe the count started on: fewer than the table's when you joined part way through without watching.
+ */
 export function count(systemId, seen, decks, cardsLeft) {
   const sys = COUNTS[systemId];
-  const start = sys.balanced ? 0 : 4 - 4 * decks;
+  const start = sys.balanced ? 0 : Math.round(4 - 4 * decks);
   let running = start;
   for (const c of seen) running += sys.tags[c.value];
   const decksLeft = Math.max(cardsLeft, 1) / 52;

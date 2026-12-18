@@ -9,6 +9,7 @@ import * as drill from '../src/engine/drill.js';
 import * as cd from '../src/engine/countdrill.js';
 import { PRESETS } from '../src/engine/presets.js';
 import { practiceGame } from '../src/engine/practice.js';
+import * as auto from '../src/engine/autoplay.js';
 
 const BJ = { ...shoe, ...strategy, ...counting, ...game };
 
@@ -332,4 +333,67 @@ test('counting course: plays agree with the table coach', () => {
     const byCount = BJ.countPlay(basic, q.dealer, legal, q.tc, r);
     assert.equal(q.answer.toLowerCase(), (byCount || basic).action, JSON.stringify(q));
   }
+});
+
+test('joining a shoe part way: dead cards are gone, and count only if you watched them', () => {
+  const seats = () => [{ type: 'human', name: 'You', bankroll: 1000, bet: 10 }, { type: 'bot', style: 'counter', name: 'Lena', bankroll: 1000 }];
+  for (const watched of [true, false]) {
+    const g = new BJ.Game(rules({ decks: 6 }), seats(), { random: seeded(3), randomInt: (n) => Math.floor(seeded(n)() * n) });
+    const dead = g.joinShoe(156, watched);
+    assert.equal(dead.length, 156);
+    assert.equal(g.shoe.remaining, 6 * 52 - 1 - 156, 'burn card plus three decks out of the shoe');
+    assert.equal(new Set(dead.map((c) => c.id)).size, 156, 'no card twice');
+    assert.ok(!g.shoe.cutCardOut, 'room left to play');
+    const hilo = BJ.count('hilo', g.seen, g.countDecks, g.shoe.remaining);
+    const ko = BJ.count('ko', g.seen, g.countDecks, g.shoe.remaining);
+    const tally = (sys) => dead.reduce((t, c) => t + BJ.COUNTS[sys].tags[c.value], 0);
+    if (watched) {
+      assert.equal(hilo.running, tally('hilo'));
+      assert.equal(ko.running, -20 + tally('ko'), 'KO still starts at -20 for six decks');
+      assert.equal(g.countDecks, 6);
+    } else {
+      assert.equal(g.seen.length, 0);
+      assert.equal(hilo.running, 0);
+      assert.equal(ko.start, Math.round(4 - 4 * g.shoe.remaining / 52), 'KO starts as for the decks left');
+    }
+    assert.ok(Math.abs(hilo.decksLeft - g.shoe.remaining / 52) < 1e-9);
+    // play on through the cut card: the next shuffle starts a normal full-shoe count
+    for (let i = 0; i < 200 && !g.shoe.cutCardOut; i++) {
+      assert.ok(g.startRound());
+      while (g.phase !== 'betting') if (!g.step()) g.waiting.kind === 'insurance' ? g.insure(false) : g.act('stand');
+    }
+    g.startRound();
+    assert.equal(g.countDecks, 6);
+  }
+  const g = new BJ.Game(rules({ decks: 1, penetration: 0.5 }), seats());
+  assert.ok(g.joinShoe(500, false).length <= g.maxDead, 'never past the cut card');
+});
+
+test('autoplay: plays legal moves, keeps honest tallies, and ranks the styles as it should', async () => {
+  const r = rules();
+  const run = (style, counting) => auto.simulate({ rules: r, hands: 40000, style, counting, unit: 10, seed: 9 });
+  const random = await run('random', false);
+  const basic = await run('basic', false);
+  const counting = await run('basic', true);
+  for (const t of [random, basic, counting]) {
+    assert.equal(t.hands, 40000);
+    assert.equal(t.won + t.lost + t.pushed, t.hands);
+    assert.ok(t.wagered >= t.bets);
+    assert.ok(t.low <= Math.min(0, t.net) && t.high >= Math.max(0, t.net));
+  }
+  assert.equal(basic.bets, 400000, 'flat bets without counting');
+  assert.ok(counting.bets > basic.bets, 'counting raises bets when the count is high');
+  assert.ok(random.net / random.bets < -0.2, 'random play loses fast');
+  assert.ok(Math.abs(basic.net / basic.bets + strategy.strategyFor(r).edge) < 0.015, 'basic strategy loses about the house edge');
+  const again = await run('basic', false);
+  assert.deepEqual(again, basic, 'same seed, same result');
+
+  // On a real table seat: the counter bets by the count, never past the table limits or the bankroll.
+  const seat = { type: 'human', name: 'You', bankroll: 1000, bet: 10 };
+  const g = new BJ.Game(r, [seat]);
+  g.seen = Array(20).fill({ value: 5 });
+  assert.equal(auto.autoBet(g, seat, { unit: 10, counting: false }), 10);
+  assert.ok(auto.autoBet(g, seat, { unit: 10, counting: true }) > 10);
+  seat.bankroll = 15;
+  assert.equal(auto.autoBet(g, seat, { unit: 100, counting: true }), 15);
 });

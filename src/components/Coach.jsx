@@ -137,7 +137,7 @@ function CountCheck() {
     <>
       {due && <p className="note"><b>Time to check your count.</b></p>}
       <CountInput onSubmit={(n) => store.checkCount(n)} />
-      {c.start !== 0 && <p className="soft">This system starts at {signed(c.start)} with {game.rules.decks} decks.</p>}
+      {c.start !== 0 && <p className="soft">This system starts at {signed(c.start)} with {+game.countDecks.toFixed(1)} decks{game.countDecks !== game.rules.decks ? ' (the cards left when you sat down)' : ''}.</p>}
     </>
   );
 }

@@ -33,7 +33,7 @@ export function TermsList() {
 export default function Terms() {
   return (
     <div className="page">
-      <header className="rail"><a className="quiet" href="#/">Menu</a><h1>Terms</h1><a className="quiet" href="#/learn">Learn to play</a></header>
+      <header className="rail"><a className="quiet" href="#/">Menu</a><h1>Basic terms</h1><a className="quiet" href="#/learn">Learn to play</a></header>
       <main><TermsList /></main>
     </div>
   );

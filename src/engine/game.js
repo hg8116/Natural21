@@ -45,12 +45,13 @@ export class Game {
   newShoe() {
     this.shoe = new Shoe(this.rules.decks, this.rules.penetration, this.randomInt);
     this.seen = [];
+    this.countDecks = this.rules.decks;
   }
 
   get strategy() { return strategyFor(this.rules); }
   get players() { return this.seats.filter((s) => s.hands.length); }
   get upCard() { return this.dealer.cards[0]; }
-  hiLo() { return count('hilo', this.seen, this.rules.decks, this.shoe.remaining).trueCount; }
+  hiLo() { return count('hilo', this.seen, this.countDecks, this.shoe.remaining).trueCount; }
 
   /* ---------- betting ---------- */
 
@@ -102,6 +103,31 @@ export class Game {
     this.shoe.shuffle(inPlay);
     const hole = this.dealer.holeHidden ? this.dealer.cards[1] : null;
     this.seen = inPlay.filter((c) => c !== hole);
+    this.countDecks = this.rules.decks;
+  }
+
+  /** The most cards that can be dead when you join: enough room is left for at least one full round. */
+  get maxDead() {
+    const round = 3 * (this.seats.filter((s) => s.type !== 'empty').length + 1);
+    return Math.max(0, this.shoe.cutAt - 1 - round);
+  }
+
+  /**
+   * Sit down at a shoe already in progress: a fresh shoe with `dead` cards gone to the discards.
+   * watched: you stood behind the table and counted them, so they count. Otherwise you never saw
+   * them, and your count starts at the beginning, as if the cards left were a whole shoe of their own.
+   * Returns the dead cards in the order they came out.
+   */
+  joinShoe(dead, watched) {
+    if (this.phase !== 'betting') return [];
+    this.shuffle();
+    const n = Math.max(0, Math.min(dead, this.maxDead));
+    const cards = this.shoe.cards.slice(this.shoe.pos, this.shoe.pos + n);
+    this.shoe.pos += n;
+    if (watched) this.seen.push(...cards);
+    else this.countDecks = this.shoe.remaining / 52;
+    this.justShuffled = false;
+    return cards;
   }
 
   draw(faceUp = true) {

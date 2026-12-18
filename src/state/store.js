@@ -8,6 +8,8 @@ import { COUNTS, INSURANCE_INDEX, count } from '../engine/counting.js';
 import { record } from '../engine/drill.js';
 import { strategySoon } from '../engine/strategy.js';
 import { ACTIONS, capital, describe, handName, money, upText } from '../engine/words.js';
+import { setSound, sound } from '../sound.js';
+import { autoBet, autoDecide, newTally, tallyRound } from '../engine/autoplay.js';
 
 const KEY = 'natural-21';
 const OLD_KEY = 'blackjack-table'; // the version before React saved the same data here
@@ -20,10 +22,10 @@ const DEFAULTS = {
     { name: 'Alex', type: 'empty', style: 'basic' }, { name: 'Lena', type: 'bot', style: 'counter' },
     { name: 'Jo', type: 'empty', style: 'basic' },
   ],
-  bankroll: 1000, presets: [], advice: 'before', system: 'hilo', countMode: 'show', quizEvery: 3, speed: 1, tags: false, panel: true,
+  bankroll: 1000, presets: [], advice: 'before', system: 'hilo', countMode: 'show', quizEvery: 3, speed: 1, tags: false, panel: true, sound: true,
 };
 const newStats = () => ({ hands: 0, won: 0, pushed: 0, net: 0, decisions: 0, right: 0, checks: 0, checksRight: 0, mistakes: {} });
-const DELAY = { shuffle: 900, card: 300, play: 480, insurance: 400, peek: 900, reveal: 600 };
+const DELAY = { shuffle: 1300, card: 300, play: 480, insurance: 400, peek: 900, reveal: 600 };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function load() {
@@ -55,6 +57,8 @@ class Store {
     this.check = null; // result of the last count check
     this.roundsSinceCheck = 0;
     this.running = false;
+    this.auto = null; // autoplay in progress
+    this.autoResult = null; // how the last autoplay went, until it's dismissed
     strategySoon(this.settings.rules).then(() => this.emit());
   }
 
@@ -63,6 +67,7 @@ class Store {
     return () => this.listeners.delete(fn);
   };
   emit() {
+    setSound(this.settings.sound);
     this.version++;
     for (const fn of this.listeners) fn();
   }
@@ -128,11 +133,7 @@ class Store {
     while (game === this.game && game.phase !== 'betting') {
       const e = game.step();
       if (!e) break;
-      if (e.type === 'settle') this.finishRound(e);
-      else {
-        if (e.card) this.check = null;
-        this.status = describe(e, game);
-      }
+      this.announce(e);
       const ms = (DELAY[e.type] || 0) * this.settings.speed;
       if (ms) {
         this.emit();
@@ -143,19 +144,105 @@ class Store {
     this.emit();
   }
 
-  finishRound(e) {
+  /** Show and sound one thing that happened at the table. */
+  announce(e) {
+    if (e.type === 'settle') return this.finishRound(e);
+    if (e.type === 'shuffle') sound.shuffle();
+    else if (e.type === 'reveal') sound.flip();
+    else if (e.card) sound.card();
+    if (e.card) this.check = null;
+    this.status = describe(e, this.game);
+  }
+
+  /* ---------- autoplay ---------- */
+
+  /**
+   * Let the computer play every person's seat. opts: { hands, upBy, downBy, style, counting, watch }.
+   * upBy and downBy (dollars, 0 for none) stop it early. Watching plays at table speed; otherwise it runs
+   * flat out and only the results show. Your own learning stats are left alone.
+   */
+  autoplay(opts) {
+    if (!this.betting || this.running || !this.people.length) return;
+    this.feedback = null;
+    this.check = null;
+    this.autoResult = null;
+    const units = new Map(this.people.map((s) => [s, Math.max(s.bet || 0, this.game.rules.minBet)]));
+    this.auto = { ...opts, units, tally: newTally(), stop: null, startBankroll: this.people.reduce((t, s) => t + s.bankroll, 0) };
+    this.autoLoop(this.auto);
+  }
+  /** Stop after the hand being played. */
+  stopAuto() { if (this.auto) this.auto.stop = this.auto.stop || 'You stopped it.'; }
+  /** Stop watching and finish the rest straight away. */
+  skipAuto() { if (this.auto) this.auto.watch = false; }
+  closeAutoResult() { this.autoResult = null; this.emit(); }
+
+  async autoLoop(a) {
+    const { game } = this;
+    this.running = true;
+    this.emit();
+    let ticks = 0;
+    while (this.auto === a && game === this.game) {
+      if (game.phase === 'betting') {
+        const t = a.tally;
+        if (!a.stop && t.hands / a.units.size >= a.hands) a.stop = `Played all ${a.hands} hands.`;
+        if (!a.stop && a.upBy && t.net >= a.upBy) a.stop = `Up ${money(t.net)}, so it stopped.`;
+        if (!a.stop && a.downBy && t.net <= -a.downBy) a.stop = `Down ${money(-t.net)}, so it stopped.`;
+        if (!a.stop && this.broke) a.stop = `${this.broke.name} ran out of money.`;
+        if (a.stop) break;
+        for (const [s, unit] of a.units) s.bet = autoBet(game, s, { unit, counting: a.counting });
+        if (!game.startRound()) { a.stop = 'Nobody could bet.'; break; }
+      }
+      const e = game.step();
+      let ms = 0;
+      if (e) {
+        if (e.type === 'settle') tallyRound(a.tally, [...a.units.keys()]);
+        if (a.watch) {
+          this.announce(e);
+          ms = e.type === 'settle' ? 1400 : DELAY[e.type] || 0;
+        } else if (e.type === 'settle' && this.pending) this.finishRound(e, true); // settings saved mid-run apply now
+      } else if (game.waiting) {
+        const done = autoDecide(game, a);
+        if (a.watch) {
+          if (done && done.type !== 'insurance') this.announce(done);
+          else this.status = done ? (done.yes ? 'Insurance taken.' : 'No insurance.') : '';
+          ms = DELAY.play;
+        }
+      }
+      if (a.watch && ms) {
+        this.emit();
+        await wait(ms * this.settings.speed);
+      } else if (++ticks % 3000 === 0) {
+        this.emit();
+        await wait(0);
+      }
+    }
+    // Put your own bet back. Someone who ran out keeps it for after they buy back in.
+    for (const [s, unit] of a.units) s.bet = s.bankroll < game.rules.minBet ? unit : Math.min(unit, Math.floor(s.bankroll));
+    if (this.auto === a) {
+      this.auto = null;
+      this.autoResult = { ...a, rules: { ...game.rules }, endBankroll: this.people.reduce((t, s) => t + s.bankroll, 0) };
+      this.status = a.stop || '';
+    }
+    this.running = false;
+    this.save();
+    this.emit();
+  }
+
+  finishRound(e, quiet = false) {
     const { game, stats } = this;
     const players = this.people.filter((s) => s.hands.length);
     let net = 0;
     for (const s of players) {
       net += s.net;
+      if (this.auto) continue; // the computer's play isn't yours
       for (const h of s.hands) {
         stats.hands++;
         if (h.net > 0) stats.won++;
         if (h.net === 0) stats.pushed++;
       }
     }
-    stats.net += net;
+    if (!this.auto) stats.net += net;
+    if (players.length && !quiet) (net > 0 ? sound.win : net < 0 ? sound.lose : sound.push)();
     this.roundsSinceCheck++;
     const dealer = e.dealerBJ ? 'Dealer has blackjack. ' : e.dealerTotal > 21 ? 'Dealer busts. ' : game.dealer.cards.length > 1 ? `Dealer has ${e.dealerTotal}. ` : '';
     this.status = dealer + (!players.length ? '' : net > 0 ? `You win ${money(net)}.` : net < 0 ? `You lose ${money(-net)}.` : 'You break even.');
@@ -185,7 +272,10 @@ class Store {
     }
     this.feedback = !right || settings.advice === 'after' ? { kind: 'play', right, action, basic, up, counted } : null;
     const e = game.act(action);
-    if (e.card) this.check = null;
+    if (e.card) {
+      this.check = null;
+      sound.card();
+    }
     this.status = describe(e, game);
     this.running = true;
     this.emit();
@@ -208,6 +298,7 @@ class Store {
   }
 
   bet(amount) {
+    if (amount !== this.selected.bet) sound.chip();
     this.selected.bet = amount;
     this.status = '';
     this.changed();
@@ -225,17 +316,45 @@ class Store {
   shuffle() {
     if (!this.betting || this.running) return;
     this.game.shuffle();
+    sound.shuffle();
     this.check = null;
     this.roundsSinceCheck = 0;
     this.status = 'Fresh shoe. The count starts over.';
     this.emit();
   }
 
+  /**
+   * Sit down at a shoe already in progress, with `dead` cards gone. watched: you counted them
+   * from behind the table. Returns the dead cards, so they can be shown to someone watching.
+   */
+  joinShoe(dead, watched) {
+    if (!this.betting || this.running) return [];
+    const cards = this.game.joinShoe(dead, watched);
+    sound.shuffle();
+    this.check = null;
+    this.feedback = null;
+    this.roundsSinceCheck = 0;
+    const gone = `${(cards.length / 52).toFixed(1)} decks already played.`;
+    this.status = watched ? `${gone} Your count carries on from what you watched.` : `${gone} You didn't see them, so your count starts from 0 here.`;
+    this.changed();
+    return cards;
+  }
+
+  /** Fill an empty seat straight away with a computer player using basic strategy. Settings can change it later. */
+  addPlayer(id) {
+    const seat = this.settings.seats[id];
+    if (!seat || seat.type !== 'empty' || !this.betting || this.running) return;
+    const seats = this.settings.seats.map((s, i) => (i === id ? { ...s, type: 'bot', style: 'basic' } : s));
+    this.applySettings({ ...this.settings, seats, resetBankrolls: false });
+    this.status = `${seat.name} sits down. Change who plays in Settings.`;
+    this.changed();
+  }
+
   /* ---------- counting ---------- */
 
   get count() {
     const { game, settings } = this;
-    return count(settings.system, game.seen, game.rules.decks, game.shoe.remaining);
+    return count(settings.system, game.seen, game.countDecks, game.shoe.remaining);
   }
   get countName() { return COUNTS[this.settings.system].name; }
   checkCount(said) {
@@ -259,7 +378,7 @@ class Store {
     else {
       // Display choices change now. Rules and seats wait for the hand to finish.
       this.pending = next;
-      for (const k of ['advice', 'system', 'countMode', 'quizEvery', 'speed', 'tags']) this.settings[k] = next[k];
+      for (const k of ['advice', 'system', 'countMode', 'quizEvery', 'speed', 'tags', 'sound']) this.settings[k] = next[k];
     }
     this.changed();
   }
@@ -275,7 +394,7 @@ class Store {
       this.check = null;
       this.status = 'New rules, fresh shoe.';
     } else {
-      Object.assign(fresh, { shoe: game.shoe, seen: game.seen });
+      Object.assign(fresh, { shoe: game.shoe, seen: game.seen, countDecks: game.countDecks });
       this.status = '';
     }
     const id = this.selected && this.selected.id;

@@ -3,6 +3,7 @@ import { DealerHand, Hand } from '../components/Cards.jsx';
 import Quiz from '../components/Quiz.jsx';
 import { practiceGame } from '../engine/practice.js';
 import { ACTIONS } from '../engine/words.js';
+import { sound } from '../sound.js';
 import { useStore } from '../state/store.js';
 import { LESSONS } from './lessons.js';
 
@@ -23,6 +24,8 @@ function Practice({ practice, onDone }) {
     const next = () => {
       if (game.waiting || game.phase === 'betting') return;
       const e = game.step();
+      if (e && e.type === 'reveal') sound.flip();
+      else if (e && e.card) sound.card();
       redraw((n) => n + 1);
       if (game.phase === 'betting') onDone();
       else timer = setTimeout(next, e ? PAUSE[e.type] || 0 : 0);
@@ -37,7 +40,7 @@ function Practice({ practice, onDone }) {
   const choose = (a) => {
     if (a !== now.want) return setNudge(now.nudge);
     setNudge('');
-    game.act(a);
+    if (game.act(a)?.card) sound.card();
     setStep(step + 1);
     setBeat(beat + 1);
   };
@@ -87,7 +90,7 @@ export default function Tutorial({ start }) {
 
   const rail = (
     <header className="rail">
-      <a className="quiet" href="#/">Menu</a><h1>Learn to play</h1><a className="quiet" href="#/terms">Terms</a>
+      <a className="quiet" href="#/">Menu</a><h1>Learn to play</h1><a className="quiet" href="#/terms">Basic terms</a>
     </header>
   );
 
@@ -110,10 +113,11 @@ export default function Tutorial({ start }) {
   return (
     <div className="page learn">
       {rail}
-      <nav className="steps" aria-label="Lessons">
+      <nav className="steps progress" aria-label="Lessons">
+        <p>Lesson {at + 1} of {LESSONS.length}</p>
         <ol>
           {LESSONS.map((l, i) => (
-            <li key={l.title}><a href={`#/learn/${i + 1}`} className={store.lessons.includes(i) ? 'done' : undefined} aria-current={i === at ? 'step' : undefined} aria-label={`Lesson ${i + 1}: ${l.title}${store.lessons.includes(i) ? ', finished' : ''}`}>{i + 1}</a></li>
+            <li key={l.title}><a href={`#/learn/${i + 1}`} className={store.lessons.includes(i) ? 'done' : undefined} aria-current={i === at ? 'step' : undefined} aria-label={`Lesson ${i + 1}: ${l.title}${store.lessons.includes(i) ? ', finished' : ''}`} title={l.title} /></li>
           ))}
         </ol>
       </nav>
@@ -129,7 +133,7 @@ export default function Tutorial({ start }) {
         </div>
         <footer>
           {at > 0 && <a className="act" href={`#/learn/${at}`}>Back</a>}
-          <a className={`act${done ? ' deal' : ''}`} href={nextLink}>{done ? (at + 1 < LESSONS.length ? 'Next lesson' : 'Finish') : 'Skip'}</a>
+          {done ? <a className="act deal" href={nextLink}>{at + 1 < LESSONS.length ? 'Next lesson' : 'Finish'}</a> : <a className="skip" href={nextLink}>Skip this lesson</a>}
         </footer>
       </main>
     </div>

@@ -20,7 +20,7 @@ function Overview() {
   const basics = LESSONS.filter((l, i) => !l.optional && store.lessons.includes(i)).length;
   const basicsAll = LESSONS.filter((l) => !l.optional).length;
   return (
-    <main className="trainer">
+    <main className="trainer course-home">
       <h2>Learn card counting</h2>
       <p>Counting means keeping track of which cards have gone, so you know when the rest of the shoe favors you. It takes no special memory: you keep one small number in your head.</p>
 
@@ -43,12 +43,16 @@ function Overview() {
         <p>You can look through the steps at any time, but they’ll stick better in this order.</p>
       </section>
 
-      <section>
+      <section className="course-steps">
         <h3>The steps</h3>
-        <ol className="sets">
-          {STEPS.map((s, i) => (
-            <li key={s.id}><a href={`#/counting/${s.id}`}><b><span className="num">{i + 1}</span> {s.title}</b><span className={store.counting.includes(s.id) ? 'finished' : undefined}>{store.counting.includes(s.id) ? 'Finished' : ''}</span></a></li>
-          ))}
+        <ol className="sets steps-list">
+          {STEPS.map((s, i) => {
+            const done = store.counting.includes(s.id);
+            const isNext = !done && STEPS.findIndex((x) => !store.counting.includes(x.id)) === i;
+            return (
+              <li key={s.id}><a href={`#/counting/${s.id}`} className={done ? 'done' : isNext ? 'next' : undefined}><span className="num">{i + 1}</span><b>{s.title}</b><span className="state">{done ? 'Finished' : isNext ? 'Up next' : s.goal ? `Goal: ${s.goal} ${s.unit}` : s.quiz ? 'Read and quiz' : 'At the table'}</span></a></li>
+            );
+          })}
         </ol>
       </section>
 
@@ -287,7 +291,7 @@ export default function Counting({ stepId }) {
   if (!step) {
     return (
       <div className="page strategy">
-        <header className="rail"><a className="quiet" href="#/">Menu</a><h1>Card counting</h1><a className="quiet" href="#/terms">Terms</a></header>
+        <header className="rail"><a className="quiet" href="#/">Menu</a><h1>Card counting</h1><a className="quiet" href="#/terms">Basic terms</a></header>
         <Overview />
       </div>
     );
@@ -296,7 +300,7 @@ export default function Counting({ stepId }) {
   const next = STEPS[at + 1];
   return (
     <div className="page learn course">
-      <header className="rail"><a className="quiet" href="#/counting">All steps</a><h1>Card counting</h1><a className="quiet" href="#/terms">Terms</a></header>
+      <header className="rail"><a className="quiet" href="#/counting">All steps</a><h1>Card counting</h1><a className="quiet" href="#/terms">Basic terms</a></header>
       <nav className="steps" aria-label="Steps">
         <ol>
           {STEPS.map((s, i) => {

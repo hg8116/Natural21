@@ -5,6 +5,7 @@ import { money, payText } from '../engine/words.js';
 import { useStore } from '../state/store.js';
 import { STEPS } from './countingSteps.js';
 import { LESSONS } from './lessons.js';
+import MuteButton from '../components/MuteButton.jsx';
 
 export default function Menu() {
   const store = useStore();
@@ -30,6 +31,7 @@ export default function Menu() {
   );
   return (
     <main className="menu">
+      <MuteButton className="quiet menu-mute" />
       <div className="hero">
         <div className="natural" aria-hidden="true">
           <Card card={{ rank: 1, suit: 'S', value: 1 }} />
@@ -42,7 +44,7 @@ export default function Menu() {
         {fresh ? [learn, play] : [play, learn]}
         <a href="#/strategy"><b>Memorize basic strategy</b><span>{drilled ? `${drilled} hands practiced so far` : 'The best play for every hand, a few at a time'}</span></a>
         <a href="#/counting"><b>Learn card counting</b><span>{store.counting.length ? `${store.counting.length} of ${STEPS.length} steps finished` : 'For when basic strategy feels easy'}</span></a>
-        <a href="#/terms" className="half"><b>Terms</b><span>What every blackjack word means</span></a>
+        <a href="#/terms" className="half"><b>Basic terms</b><span>What every blackjack word means</span></a>
         <button type="button" className="half" onClick={() => setSettings(true)}><b>Table settings</b><span>Casino presets, players, coaching</span></button>
         <p>Play money only.</p>
       </nav>

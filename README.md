@@ -30,7 +30,7 @@ Then open the address it prints, usually http://localhost:5173.
 - **Play:** 1 to 7 seats for people or computer players, 1 to 8 decks, and ten casino presets plus your own.
 - **Coach:** advice before you act, only after mistakes, or not at all. Strategy and house edge are calculated for the rules you chose.
 - **Counting:** Hi-Lo, Knock-Out (KO) and Omega II. Show the count, or hide it and test yourself.
-- **Terms:** a searchable sheet, also available in the middle of a hand.
+- **Basic terms:** a searchable sheet, also available in the middle of a hand.
 
 Keys at the table: Space deals. H, S, D, P and R hit, stand, double, split and surrender. Y and N answer insurance.
 

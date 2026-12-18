@@ -148,6 +148,7 @@ export default function Settings({ onClose }) {
               <Choice label="Dealing speed" value={draft.speed} onChange={(speed) => set({ speed })} options={[[2, 'Slow'], [1, 'Normal'], [0.4, 'Fast'], [0, 'Instant']]} />
             </div>
             <Check label="Mark each card with its count value" value={draft.tags} onChange={(tags) => set({ tags })} />
+            <Check label="Sound effects" value={draft.sound} onChange={(sound) => set({ sound })} />
           </fieldset>
         </div>
         <footer>

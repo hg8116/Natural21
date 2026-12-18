@@ -29,6 +29,7 @@ function Overview() {
     return [cells.filter((c) => known(store.drill, c, strategy)).length, cells.length];
   };
   const [got, all] = count(SETS);
+  const next = SETS.find((s) => { const [n, of] = count([s]); return n < of; });
   return (
     <main className="trainer">
       <h2>Memorize basic strategy</h2>
@@ -37,7 +38,7 @@ function Overview() {
         {SETS.map((s) => {
           const [n, of] = count([s]);
           return (
-            <li key={s.id}><a href={`#/strategy/${s.id}`}><b>{s.name}</b><span>{n === of ? 'All known' : `${n} of ${of} known`}</span><Meter value={n} max={of} /></a></li>
+            <li key={s.id}><a href={`#/strategy/${s.id}`} className={n === of ? 'done' : s === next ? 'next' : undefined}><b>{s.name}</b><span>{n === of ? 'All known' : s === next ? (n ? `Continue, ${n} of ${of} known` : `Start here, ${of} hands`) : `${n} of ${of} known`}</span><Meter value={n} max={of} /></a></li>
           );
         })}
       </ol>
