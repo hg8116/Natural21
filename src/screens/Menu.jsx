@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Card } from '../components/Cards.jsx';
 import Settings from '../components/Settings.jsx';
 import { money, payText } from '../engine/words.js';
 import { useStore } from '../state/store.js';
 import { STEPS } from './countingSteps.js';
 import { LESSONS } from './lessons.js';
 import MuteButton from '../components/MuteButton.jsx';
+import symbol from '../../brand/natural21-symbol.svg';
 
 export default function Menu() {
   const store = useStore();
@@ -33,10 +33,7 @@ export default function Menu() {
     <main className="menu">
       <MuteButton className="quiet menu-mute" />
       <div className="hero">
-        <div className="natural" aria-hidden="true">
-          <Card card={{ rank: 1, suit: 'S', value: 1 }} />
-          <Card card={{ rank: 11, suit: 'H', value: 10 }} index={1} />
-        </div>
+        <img className="logo-symbol" src={symbol} alt="" width="256" height="256" />
         <h1>Natural 21</h1>
         <p>Learn blackjack, from your first hand to counting cards.</p>
       </div>

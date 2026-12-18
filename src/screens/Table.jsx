@@ -4,6 +4,7 @@ import Coach, { coachLine } from '../components/Coach.jsx';
 import CountInput from '../components/CountInput.jsx';
 import Dialog from '../components/Dialog.jsx';
 import MuteButton from '../components/MuteButton.jsx';
+import icon from '../../brand/natural21-icon-small.svg';
 import Settings from '../components/Settings.jsx';
 import { ACTIONS, KEYS, STYLES, money, payText, signed, totalText, upText } from '../engine/words.js';
 import { COUNTS } from '../engine/counting.js';
@@ -458,6 +459,7 @@ export default function Table() {
       <main className="felt">
         <header className="rail">
           <a className="quiet" href="#/">Menu</a>
+          <img className="rail-logo" src={icon} alt="" width="32" height="32" />
           <h1>Natural 21</h1>
           <p>{r.decks} {r.decks === 1 ? 'deck' : 'decks'}, {money(r.minBet)} to {money(r.maxBet)}, house edge {(game.strategy.edge * 100).toFixed(2)}%</p>
           <button type="button" className="quiet wide-only" aria-expanded={settings.panel} onClick={() => store.set({ panel: !settings.panel })}>{settings.panel ? 'Hide coach' : 'Show coach'}</button>

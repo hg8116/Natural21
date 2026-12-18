@@ -706,3 +706,11 @@ dialog.join .presets button[aria-pressed="true"] { border-color: var(--felt); bo
 .mute[aria-pressed="true"] { opacity: .75; }
 .menu-mute { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 2; color: var(--print); border-color: rgb(243 217 143 / .45); }
 .menu { position: relative; }
+
+/* logo */
+.logo-symbol { width: calc(var(--cw, 150px) * 1.9); height: auto; margin-bottom: 18px; filter: drop-shadow(0 8px 18px rgb(4 25 38 / .4)); animation: logo-in .5s ease-out backwards; }
+.hero { --cw: clamp(110px, 15vw, 210px); }
+@keyframes logo-in { from { opacity: 0; translate: 0 24px; rotate: 6deg; } }
+.rail-logo { width: 32px; height: 32px; flex: none; border-radius: 7px; }
+@media (max-width: 760px) { .hero { --cw: clamp(58px, 10dvh, 120px); } .rail-logo { width: 28px; height: 28px; } }
+@media (min-width: 761px) { .rail h1 { flex-shrink: 0; } }

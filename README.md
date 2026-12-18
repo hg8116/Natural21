@@ -1,3 +1,5 @@
+<p align="center"><img src="brand/natural21-horizontal-light.svg" alt="Natural 21" width="420"></p>
+
 # Natural 21
 
 Learn and play blackjack in the browser. It has a tutorial, a terms sheet, a strategy coach and card counting practice. Play money only, and it works offline.
