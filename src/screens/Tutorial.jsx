@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { DealerHand, Hand } from '../components/Cards.jsx';
 import Quiz from '../components/Quiz.jsx';
+import Videos from '../components/Videos.jsx';
 import { practiceGame } from '../engine/practice.js';
 import { ACTIONS } from '../engine/words.js';
 import { sound } from '../sound.js';
@@ -94,6 +95,8 @@ export default function Tutorial({ start }) {
     </header>
   );
 
+  if (start === 'videos') return <div className="page learn">{rail}<Videos /></div>;
+
   if (!lesson) {
     return (
       <div className="page learn">
@@ -103,6 +106,7 @@ export default function Tutorial({ start }) {
           <p>At the table, the coach shows the best play for every hand and tells you why. Once that feels easy, set it to speak up only when you make a mistake.</p>
           <p>It’s play money, so take your time and try things.</p>
           <div className="actions"><a className="act deal" href="#/play">Go to the table</a><a className="act" href="#/strategy">Memorize basic strategy</a></div>
+          <p className="finish-videos"><a href="#/learn/videos">Watch the videos</a></p>
         </main>
       </div>
     );
@@ -120,6 +124,7 @@ export default function Tutorial({ start }) {
             <li key={l.title}><a href={`#/learn/${i + 1}`} className={store.lessons.includes(i) ? 'done' : undefined} aria-current={i === at ? 'step' : undefined} aria-label={`Lesson ${i + 1}: ${l.title}${store.lessons.includes(i) ? ', finished' : ''}`} title={l.title} /></li>
           ))}
         </ol>
+        <a className="to-videos" href="#/learn/videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>Videos</a>
       </nav>
       <main className="lesson">
         <div className="say">

@@ -47,6 +47,7 @@ class Store {
     this.lessons = saved.lessons || [];
     this.drill = saved.drill || {}; // strategy trainer progress, by hand
     this.counting = saved.counting || []; // finished steps of the counting course
+    this.watched = saved.watched || []; // lesson videos played
     this.listeners = new Set();
     this.version = 0;
     this.game = new Game(this.settings.rules, this.makeSeats(saved.money));
@@ -79,7 +80,7 @@ class Store {
       bet: s.bet,
     }));
     try {
-      localStorage.setItem(KEY, JSON.stringify({ settings: this.settings, stats: this.stats, lessons: this.lessons, drill: this.drill, counting: this.counting, money }));
+      localStorage.setItem(KEY, JSON.stringify({ settings: this.settings, stats: this.stats, lessons: this.lessons, drill: this.drill, counting: this.counting, watched: this.watched, money }));
     } catch { /* private browsing: play on without saving */ }
   }
   changed() {
@@ -404,6 +405,11 @@ class Store {
   }
   resetStats() {
     this.stats = newStats();
+    this.changed();
+  }
+  watchVideo(id) {
+    if (this.watched.includes(id)) return;
+    this.watched = [...this.watched, id];
     this.changed();
   }
   finishLesson(i) {
