@@ -45,6 +45,19 @@ export const VIDEOS = [
   { id: '18', yt: 'mMfXF5qPj_A', title: 'Practice with the coach', secs: 45, lesson: null, thumb: v18 },
 ];
 
+// The Videos page shows them in these sections, in lesson order, and Next follows the same order.
+export const SERIES = [
+  { title: 'The basics', ids: ['02', '03', '06', '04'] },
+  { title: 'Doubling, splitting and side choices', ids: ['07', '08', '05', '09', '17'] },
+  { title: 'Basic strategy', ids: ['10', '11', '12'] },
+  { title: 'Card counting', ids: ['13', '14', '15', '16'] },
+  { title: 'Practice', ids: ['18'] },
+].map((s) => ({ ...s, videos: s.ids.map((id) => VIDEOS.find((v) => v.id === id)).filter(Boolean) }))
+  .filter((s) => s.videos.length);
+
+// Every video, in the page's order. A video left out of SERIES still shows, at the end.
+export const ORDERED = [...SERIES.flatMap((s) => s.videos), ...VIDEOS.filter((v) => !SERIES.some((s) => s.ids.includes(v.id)))];
+
 export const length = (secs) => `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
 export const spoken = (secs) => (secs < 60 ? `${secs} seconds` : `${Math.floor(secs / 60)} min ${secs % 60} s`);
 

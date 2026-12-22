@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../state/store.js';
-import { embed, length, PLANNED, PLAYLIST, spoken, VIDEOS } from '../screens/videos.js';
+import { embed, length, ORDERED, PLANNED, PLAYLIST, SERIES, spoken, VIDEOS } from '../screens/videos.js';
 import { LESSONS } from '../screens/lessons.js';
 import Dialog from './Dialog.jsx';
 
@@ -23,19 +23,21 @@ function useOnline() {
   return online;
 }
 
-/** Every video in the playlist, in order, as a grid of thumbnails. */
+/** Every video in the playlist, in sections of thumbnails, in lesson order. */
 export default function Videos() {
   const store = useStore();
   const online = useOnline();
   const [open, setOpen] = useState(-1);
-  const play = (i) => { setOpen(i); store.watchVideo(VIDEOS[i].id); };
+  const play = (i) => { setOpen(i); store.watchVideo(ORDERED[i].id); };
   const total = VIDEOS.reduce((t, v) => t + v.secs, 0);
+  const extra = ORDERED.filter((v) => !SERIES.some((s) => s.videos.includes(v)));
+  const sections = extra.length ? [...SERIES, { title: 'More videos', videos: extra }] : SERIES;
   return (
     <main className="videos-page">
       <div className="videos-top">
         <a className="back" href="#/learn">Back to the lessons</a>
         <h2>Videos</h2>
-        <p>Short videos, about a minute each, that go with the lessons. Watch them in order or pick one. {VIDEOS.length} videos, {Math.round(total / 60)} minutes in all.</p>
+        <p>Short videos, about a minute each, that go with the lessons. Watch a section in order or pick one. {VIDEOS.length} videos, {Math.round(total / 60)} minutes in all.</p>
         {!online && (
           <p className="videos-offline">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0M3 3l18 18" /></svg>
@@ -43,25 +45,31 @@ export default function Videos() {
           </p>
         )}
       </div>
-      <ol className="vgrid">
-        {VIDEOS.map((v, i) => {
-          const seen = store.watched.includes(v.id);
-          return (
-            <li key={v.id}>
-              <button type="button" className="video" disabled={!online} onClick={() => play(i)} aria-label={`Play video ${i + 1}: ${v.title}, ${spoken(v.secs)}${seen ? ', watched' : ''}`}>
-                <span className="thumb"><img src={v.thumb} alt="" width="480" height="270" /><span className="play"><Play /></span></span>
-                <span className="name">{v.title}</span>
-                <span className="meta">
-                  <span>{v.lesson ? `Lesson ${v.lesson} · ${LESSONS[v.lesson - 1].title}` : 'After the lessons'}</span>
-                  <span className={seen ? 'time seen' : 'time'}>{seen ? <><Tick />Watched</> : length(v.secs)}</span>
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
+      {sections.map((s, n) => (
+        <section key={s.title} className="vseries" aria-labelledby={`vs-${n}`}>
+          <h3 id={`vs-${n}`}>{s.title}<span>{s.videos.length} {s.videos.length > 1 ? 'videos' : 'video'}</span></h3>
+          <ol className="vgrid">
+            {s.videos.map((v) => {
+              const i = ORDERED.indexOf(v);
+              const seen = store.watched.includes(v.id);
+              return (
+                <li key={v.id}>
+                  <button type="button" className="video" disabled={!online} onClick={() => play(i)} aria-label={`Play video ${i + 1}: ${v.title}, ${spoken(v.secs)}${seen ? ', watched' : ''}`}>
+                    <span className="thumb"><img src={v.thumb} alt="" width="480" height="270" /><span className="play"><Play /></span></span>
+                    <span className="name">{v.title}</span>
+                    <span className="meta">
+                      <span>{v.lesson ? `Lesson ${v.lesson} · ${LESSONS[v.lesson - 1].title}` : 'After the lessons'}</span>
+                      <span className={seen ? 'time seen' : 'time'}>{seen ? <><Tick />Watched</> : length(v.secs)}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ))}
       <p className="videos-more">{VIDEOS.length < PLANNED && 'More videos are on the way. '}You can also <a href={PLAYLIST} target="_blank" rel="noreferrer">watch the playlist on YouTube</a>.</p>
-      {open >= 0 && <Player list={VIDEOS} at={open} onPick={play} onClose={() => setOpen(-1)} />}
+      {open >= 0 && <Player list={ORDERED} at={open} onPick={play} onClose={() => setOpen(-1)} />}
     </main>
   );
 }
