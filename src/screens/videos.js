@@ -19,11 +19,12 @@ import v14 from '../assets/videos/14.webp';
 import v15 from '../assets/videos/15.webp';
 import v16 from '../assets/videos/16.webp';
 import v17 from '../assets/videos/17.webp';
+import v18 from '../assets/videos/18.webp';
 
 export const PLANNED = 17; // videos made; the rest are still to be uploaded
 export const PLAYLIST = 'https://www.youtube.com/playlist?list=PLEl5yLoarsYg';
 
-// In playlist order. lesson: the lesson (1 to 9) each video goes with, shown as a label.
+// In playlist order. lesson: the lesson (1 to 9) each video goes with, shown as a label; null for none.
 export const VIDEOS = [
   { id: '02', yt: 'XPhS5nikYA4', title: 'How to play in 60 seconds', secs: 58, lesson: 1, thumb: v02 },
   { id: '03', yt: '15RRVK4zkz0', title: 'Count your hand: soft and hard', secs: 59, lesson: 2, thumb: v03 },
@@ -41,6 +42,7 @@ export const VIDEOS = [
   { id: '15', yt: 'cR7JfQW9ZU4', title: 'Running count and true count', secs: 49, lesson: 9, thumb: v15 },
   { id: '16', yt: '3inbtezM3y4', title: 'Can counting really beat the casino?', secs: 48, lesson: 9, thumb: v16 },
   { id: '17', yt: 'yUGYMx1udXs', title: 'Why 6 to 5 tables cost you', secs: 45, lesson: 7, thumb: v17 },
+  { id: '18', yt: 'mMfXF5qPj_A', title: 'Practice with the coach', secs: 45, lesson: null, thumb: v18 },
 ];
 
 export const length = (secs) => `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;

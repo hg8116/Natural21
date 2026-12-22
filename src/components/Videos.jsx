@@ -52,7 +52,7 @@ export default function Videos() {
                 <span className="thumb"><img src={v.thumb} alt="" width="480" height="270" /><span className="play"><Play /></span></span>
                 <span className="name">{v.title}</span>
                 <span className="meta">
-                  <span>Lesson {v.lesson} · {LESSONS[v.lesson - 1].title}</span>
+                  <span>{v.lesson ? `Lesson ${v.lesson} · ${LESSONS[v.lesson - 1].title}` : 'After the lessons'}</span>
                   <span className={seen ? 'time seen' : 'time'}>{seen ? <><Tick />Watched</> : length(v.secs)}</span>
                 </span>
               </button>
