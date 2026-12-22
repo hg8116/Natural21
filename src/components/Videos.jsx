@@ -54,10 +54,10 @@ export default function Videos() {
               return (
                 <li key={v.id}>
                   <button type="button" className="video" disabled={!online} onClick={() => play(i)} aria-label={`Play video ${i + 1}: ${v.title}, ${spoken(v.secs)}${seen ? ', watched' : ''}`}>
-                    <span className="thumb"><img src={v.thumb} alt="" width="480" height="270" /><span className="play"><Play /></span></span>
+                    <span className="thumb"><img src={v.thumb} alt="" width="480" height="270" /></span>
                     <span className="name">{v.title}</span>
                     <span className="meta">
-                      <span className={seen ? 'time seen' : 'time'}>{seen ? <><Tick />Watched</> : length(v.secs)}</span>
+                      <span className={seen ? 'time seen' : 'time'}>{seen ? <><Tick />Watched</> : <><span className="play"><Play /></span>{length(v.secs)}</>}</span>
                     </span>
                   </button>
                 </li>
