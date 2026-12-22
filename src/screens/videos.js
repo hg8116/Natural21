@@ -12,6 +12,13 @@ import v07 from '../assets/videos/07.webp';
 import v08 from '../assets/videos/08.webp';
 import v09 from '../assets/videos/09.webp';
 import v10 from '../assets/videos/10.webp';
+import v11 from '../assets/videos/11.webp';
+import v12 from '../assets/videos/12.webp';
+import v13 from '../assets/videos/13.webp';
+import v14 from '../assets/videos/14.webp';
+import v15 from '../assets/videos/15.webp';
+import v16 from '../assets/videos/16.webp';
+import v17 from '../assets/videos/17.webp';
 
 export const PLANNED = 17; // videos made; the rest are still to be uploaded
 export const PLAYLIST = 'https://www.youtube.com/playlist?list=PLEl5yLoarsYg';
@@ -27,6 +34,13 @@ export const VIDEOS = [
   { id: '08', yt: 'znfB9YgIjHk', title: 'When to split pairs', secs: 54, lesson: 6, thumb: v08 },
   { id: '09', yt: 'CwTdM1-YbY0', title: 'Surrender and insurance', secs: 54, lesson: 7, thumb: v09 },
   { id: '10', yt: 'MuUqo7qibUs', title: 'The four ideas behind basic strategy', secs: 57, lesson: 8, thumb: v10 },
+  { id: '11', yt: 'r_JXOZLuZDE', title: 'How to read a strategy chart', secs: 47, lesson: 8, thumb: v11 },
+  { id: '12', yt: 'uo2Rp7JdiyQ', title: 'Memorize the chart in four sets', secs: 47, lesson: 8, thumb: v12 },
+  { id: '13', yt: 'V7IRYoKmaso', title: 'How card counting works', secs: 46, lesson: 9, thumb: v13 },
+  { id: '14', yt: 'bGnaDbFGLdY', title: 'Hi-Lo card values', secs: 45, lesson: 9, thumb: v14 },
+  { id: '15', yt: 'cR7JfQW9ZU4', title: 'Running count and true count', secs: 49, lesson: 9, thumb: v15 },
+  { id: '16', yt: '3inbtezM3y4', title: 'Can counting really beat the casino?', secs: 48, lesson: 9, thumb: v16 },
+  { id: '17', yt: 'yUGYMx1udXs', title: 'Why 6 to 5 tables cost you', secs: 45, lesson: 7, thumb: v17 },
 ];
 
 export const length = (secs) => `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
