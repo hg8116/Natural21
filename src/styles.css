@@ -784,3 +784,6 @@ dialog.video-player::backdrop { background: rgb(5 22 32 / .8); }
 .vseries h3 { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid rgb(243 217 143 / .3); font: 700 24px/1.2 Besley, serif; color: var(--print); }
 .vseries h3 span { font: 600 15px Barlow, sans-serif; color: #cfe2ec; }
 @media (max-width: 760px) { .vseries + .vseries { margin-top: 26px; } .vseries h3 { font-size: 20px; } }
+.menu nav > p.soon { display: flex; align-items: center; gap: 8px; padding-top: 6px; color: var(--print); }
+.menu nav > p.soon svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+@media (max-width: 760px) { .menu nav > p.soon { justify-content: center; } }

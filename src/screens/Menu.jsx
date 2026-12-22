@@ -44,6 +44,10 @@ export default function Menu() {
         <a href="#/terms" className="half"><b>Basic terms</b><span>What every blackjack word means</span></a>
         <button type="button" className="half" onClick={() => setSettings(true)}><b>Table settings</b><span>Casino presets, players, coaching</span></button>
         <p>Play money only.</p>
+        <p className="soon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" /><path d="M10.5 18.5h3" /></svg>
+          Coming soon as an app on the App Store and Google Play.
+        </p>
       </nav>
       {settings && <Settings onClose={() => setSettings(false)} />}
     </main>
