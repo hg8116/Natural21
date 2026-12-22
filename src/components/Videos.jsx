@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../state/store.js';
 import { embed, length, ORDERED, PLANNED, PLAYLIST, SERIES, spoken, VIDEOS } from '../screens/videos.js';
-import { LESSONS } from '../screens/lessons.js';
 import Dialog from './Dialog.jsx';
 
 const Play = () => (
@@ -23,7 +22,7 @@ function useOnline() {
   return online;
 }
 
-/** Every video in the playlist, in sections of thumbnails, in lesson order. */
+/** Every video in the playlist, in the series' sections, in playlist order. */
 export default function Videos() {
   const store = useStore();
   const online = useOnline();
@@ -58,7 +57,6 @@ export default function Videos() {
                     <span className="thumb"><img src={v.thumb} alt="" width="480" height="270" /><span className="play"><Play /></span></span>
                     <span className="name">{v.title}</span>
                     <span className="meta">
-                      <span>{v.lesson ? `Lesson ${v.lesson} · ${LESSONS[v.lesson - 1].title}` : 'After the lessons'}</span>
                       <span className={seen ? 'time seen' : 'time'}>{seen ? <><Tick />Watched</> : length(v.secs)}</span>
                     </span>
                   </button>

@@ -24,7 +24,7 @@ import v18 from '../assets/videos/18.webp';
 export const PLANNED = 17; // videos made; the rest are still to be uploaded
 export const PLAYLIST = 'https://www.youtube.com/playlist?list=PLEl5yLoarsYg';
 
-// In playlist order. lesson: the lesson (1 to 9) each video goes with, shown as a label; null for none.
+// In playlist order. lesson: the lesson (1 to 9) each video goes with; null for none. Not shown on the page.
 export const VIDEOS = [
   { id: '02', yt: 'XPhS5nikYA4', title: 'How to play in 60 seconds', secs: 58, lesson: 1, thumb: v02 },
   { id: '03', yt: '15RRVK4zkz0', title: 'Count your hand: soft and hard', secs: 59, lesson: 2, thumb: v03 },
@@ -45,13 +45,14 @@ export const VIDEOS = [
   { id: '18', yt: 'mMfXF5qPj_A', title: 'Practice with the coach', secs: 45, lesson: null, thumb: v18 },
 ];
 
-// The Videos page shows them in these sections, in lesson order, and Next follows the same order.
+// The Videos page shows them in the series' own sections, in playlist order, and Next follows the same order.
 export const SERIES = [
-  { title: 'The basics', ids: ['02', '03', '06', '04'] },
-  { title: 'Doubling, splitting and side choices', ids: ['07', '08', '05', '09', '17'] },
-  { title: 'Basic strategy', ids: ['10', '11', '12'] },
-  { title: 'Card counting', ids: ['13', '14', '15', '16'] },
-  { title: 'Practice', ids: ['18'] },
+  { title: 'Welcome to the Table', ids: ['02'] },
+  { title: 'Know Your Cards', ids: ['03', '04', '05'] },
+  { title: 'Make Your Move', ids: ['06', '07', '08', '09'] },
+  { title: 'Play It Smart', ids: ['10', '11', '12'] },
+  { title: 'Count Like a Pro', ids: ['13', '14', '15', '16'] },
+  { title: 'Beat the House Edge', ids: ['17', '18'] },
 ].map((s) => ({ ...s, videos: s.ids.map((id) => VIDEOS.find((v) => v.id === id)).filter(Boolean) }))
   .filter((s) => s.videos.length);
 
